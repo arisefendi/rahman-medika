@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UD.RAHMAN MEDIKA - Daftar Harga</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/3.4.1/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary: #1f2937;
+        --secondary: #6b7280;
+        --accent: #10b981;
+        --accent-hover: #059669;
+        --background: #f8f9fa;
+        --card: #ffffff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background: var(--background);
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        background: var(--primary);
+        color: white;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .header-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .header-title .icon { font-size: 1.8rem; }
+
+      .status-bar {
+        background: #1f2937;
+        color: #9ca3af;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+      }
+
+      .status-online { color: #10b981; }
+
+      .status-offline { color: #f87171; }
+
+      main {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 2rem 2rem;
+      }
+
+      .filters-section {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid var(--border);
+      }
+
+      .filters-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        align-items: end;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .filter-group label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .filter-group select,
+      .filter-group input {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        background: white;
+        width: 100%;
+        transition: border-color 0.2s;
+      }
+
+      .filter-group select:focus,
+      .filter-group input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+      }
+
+      .search-box {
+        position: relative;
+        margin-bottom: 1rem;
+      }
+
+      .search-box input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        background: var(--card) url('data:image/svg+xml,svg%20xmlns%3A%22http%3A//www.w3.org/2000/svg%22%20viewbox%3D%220%200%22%2020%2020%22%20class%3D%22lucide-search%22%20r%3D%221.5%22%20stroke%3D%22none%22%20width%3D%2220%22%20height%3D%2220%22%20stroke-width%3D%222%22%20fill%3D%22currentColor%22%20/%3E') no-repeat 0.5rem center;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      .search-box input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+      }
+
+      .table-section {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        border: 1px solid var(--border);
+        min-height: 400px;
+      }
+
+      .table-header {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 120px 120px;
+        gap: 1rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .table-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 120px 120px;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+        cursor: pointer;
+      }
+
+      .table-row:hover { background: #fafafa; }
+
+      .table-row:nth-child(even) { background: #fafafa; }
+
+      .table-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .item-name {
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 300px;
+      }
+
+      .item-category {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .item-unit {
+        font-size: 0.75rem;
+        color: var(--muted);
+      }
+
+      .item-price {
+        font-weight: 600;
+        color: var(--accent);
+        font-size: 1.1rem;
+      }
+
+      .action-btn {
+        padding: 0.25rem 0.5rem;
+        border: none;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .action-btn-edit { background: #e5e7eb; color: var(--text); }
+
+      .action-btn-edit:hover { background: #d1d5db; }
+
+      .action-btn-delete { background: #fecaca; color: var(--danger); }
+
+      .action-btn-delete:hover { background: #f87171; }
+
+      .action-btn-copy { background: #f3f4f6; color: var(--text); }
+
+      .action-btn-copy:hover { background: #e5e6e7; }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+      }
+
+      .modal.active { display: flex; }
+
+      .modal-content {
+        background: var(--card);
+        padding: 2rem;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .modal-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: var(--primary);
+      }
+
+      .modal-content input,
+      .modal-content select,
+      .modal-content textarea {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.875rem;
+        margin-bottom: 0.75rem;
+        transition: border-color 0.2s;
+      }
+
+      .modal-content input:focus,
+      .modal-content select:focus,
+      .modal-content textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+      }
+
+      .modal-content textarea { min-height: 80px; resize: vertical; }
+
+      .modal-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        margin-top: 1.5rem;
+      }
+
+      .no-data {
+        text-align: center;
+        padding: 3rem 1rem;
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-container">
+        <div class="header-title">
+          <span class="icon">💊</span>
+          <span>UD.RAHMAN MEDIKA - Daftar Harga</span>
+        </div>
+        <div class="status-bar" id="statusBar">
+          <span class="status-offline" id="statusText">Offline - Local Mode</span>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainContent">
+      <div class="filters-section" id="filtersSection">
+        <div class="filters-row">
+          <div class="filter-group">
+            <label for="categoryFilter">Kategori</label>
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="">Semua kategori</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="searchInput">Cari</label>
+            <div class="search-box">
+              <input type="text" id="searchInput" placeholder="Cari obat..." aria-label="Search prices">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-section" id="tableSection">
+        <div class="table-header">
+          <div class="table-cell"><span>Nama Obat/Barang</span></div>
+          <div class="table-cell"><span>Kategori</span></div>
+          <div class="table-cell"><span>Satuan</span></div>
+          <div class="table-cell"><span>Harga</span></div>
+          <div class="table-cell"><span>Institusi</span></div>
+          <div class="table-cell"><span>Edit</span></div>
+          <div class="table-cell"><span>Copy</span></div>
+        </div>
+        <div id="priceItemsTable">
+          <div class="no-data">Memuat data...</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+      <div class="modal-content">
+        <h2 class="modal-title" id="modalTitle">Edit Data Harga</h2>
+        <input type="hidden" id="editId">
+        <input type="text" id="editName" placeholder="Nama obat/barang">
+        <select id="editCategory" aria-label="Category">
+          <option value="Farmasi">Farmasi</option>
+          <option value="Kesmas">Kesmas</option>
+          <option value="Alat Tulis Tulis">Alat Tulis Tulis</option>
+        </select>
+        <input type="text" id="editUnit" placeholder="Satuan">
+        <input type="number" id="editPrice" placeholder="Harga" min="0">
+        <div class="modal-actions">
+          <button class="action-btn action-btn-edit" onclick="saveEdit()">Simpan</button>
+          <button class="action-btn action-btn-delete" onclick="closeEdit()">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Copy Modal -->
+    <div class="modal" id="bulkModal">
+      <div class="modal-content">
+        <h2 class="modal-title">Bulk Copy-Paste</h2>
+        <textarea id="bulkInput" placeholder="Masukkan data dipisah newline atau tab..."></textarea>
+        <div style="margin-top: 1rem; font-size: 0.75rem; color: var(--muted);">
+          Format: nama_obat\tkategori\tsatuan\tharga (per baris)
+        </div>
+      </div>
+      <div style="padding: 1rem; background: #f0fdf4; border-radius: 8px; margin-top: 1rem;">
+        <strong>Preview:</strong> <span id="bulkPreview" style="color: var(--accent);"></span>
+      </div>
+      <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;">
+        <button class="action-btn action-btn-copy" onclick="processBulk('append')">Tambah ke Daftar</button>
+        <button class="action-btn action-btn-copy" onclick="processBulk('replace')">Ganti Semua Data</button>
+        <button class="action-btn action-btn-delete" onclick="closeBulk()">Batal</button>
+      </div>
+    </div>
+
+    <!-- Add Modal -->
+    <div class="modal" id="addModal">
+      <div class="modal-content">
+        <h2 class="modal-title">Tambah Data Baru</h2>
+        <input type="text" id="addName" placeholder="Nama obat/barang">
+        <select id="addCategory" aria-label="Category">
+          <option value="Farmasi">Farmasi</option>
+          <option value="Kesmas">Kesmas</option>
+          <option value="Alat Tulis Tulis">Alat Tulis Tulis</option>
+        </select>
+        <input type="text" id="addUnit" placeholder="Satuan">
+        <input type="number" id="addPrice" placeholder="Harga" min="0">
+        <div class="modal-actions">
+          <button class="action-btn action-btn-edit" onclick="addNewItem()">Tambah</button>
+          <button class="action-btn action-btn-delete" onclick="closeAdd()">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+      // === SUPABASE CONFIGURATION ===
+      const SUPABASE_URL = '';
+      const SUPABASE_ANON_KEY = '';
+
+      let supabase = null;
+      let isConnected = false;
+      let institutions = [];
+      let priceItems = [];
+      let originalPriceItems = [];
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        initSupabase();
+        checkConnectionStatus();
+        setupEventListeners();
+        await loadDataFromSupabase();
+      });
+
+      function initSupabase() {
+        if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+          supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          isConnected = true;
+          updateStatusBar(true);
+          console.log('Supabase terconnect');
+        } else {
+          isConnected = false;
+          updateStatusBar(false);
+          console.log('Supabase URL atau API key tidak di-set');
+        }
+      }
+
+      function checkConnectionStatus() {
+        const statusBar = document.getElementById('statusBar');
+        const statusText = document.getElementById('statusText');
+
+        if (isConnected && supabase) {
+          statusBar.classList.remove('status-offline');
+          statusBar.classList.add('status-online');
+          statusText.textContent = 'Online - Supabase Mode';
+          statusText.classList.remove('status-offline');
+          statusText.classList.add('status-online');
+        } else {
+          statusBar.classList.remove('status-online');
+          statusBar.classList.add('status-offline');
+          statusText.textContent = 'Offline - Local Mode';
+          statusText.classList.remove('status-online');
+          statusText.classList.add('status-offline');
+        }
+      }
+
+      function updateStatusBar(isOnline) {
+        const statusBar = document.getElementById('statusBar');
+        const statusText = document.getElementById('statusText');
+
+        if (isOnline) {
+          statusBar.classList.remove('status-offline');
+          statusBar.classList.add('status-online');
+          statusText.textContent = 'Online - Supabase Mode';
+          statusText.classList.remove('status-offline');
+          statusText.classList.add('status-online');
+        } else {
+          statusBar.classList.remove('status-online');
+          statusBar.classList.add('status-offline');
+          statusText.textContent = 'Offline - Local Mode';
+          statusText.classList.remove('status-online');
+          statusText.classList.add('status-offline');
+        }
+      }
+
+      function setupEventListeners() {
+        const categoryFilter = document.getElementById('categoryFilter');
+        categoryFilter.addEventListener('change', filterData);
+
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', debounce(filterData, 300));
+
+        window.addEventListener('click', (e) => {
+          const modals = ['#editModal', '#bulkModal', '#addModal'];
+          modals.forEach(modalId => {
+            const modal = document.querySelector(modalId);
+            if (e.target === modal) {
+              modal.classList.remove('active');
+            }
+          });
+        });
+      }
+
+      function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+          const later = () => {
+            clearTimeout(timeout);
+            func.apply(this, args);
+          };
+          clearTimeout(timeout);
+          timeout = setTimeout(later, wait);
+        };
+      }
+
+      async function loadDataFromSupabase() {
+        if (!isConnected || !supabase) {
+          showNoData();
+          return;
+        }
+
+        try {
+          const { data: instData, error: instError } = await supabase
+            .from('institutions')
+            .select('*')
+            .order('name');
+
+          if (instError) throw instError;
+          institutions = instData || [];
+
+          const { data: priceData, error: priceError } = await supabase
+            .from('price_items')
+            .select('*, institutions(name, category)')
+            .order('name');
+
+          if (priceError) throw priceError;
+          priceItems = priceData || [];
+          originalPriceItems = [...priceItems];
+
+          renderPriceItems(priceItems);
+          updateCategoryFilter();
+
+          console.log('Data loaded from Supabase:', priceItems.length, 'items', institutions.length, 'institutions');
+        } catch (error) {
+          console.error('Error loading data from Supabase:', error);
+          showError('Gagal memuat data dari Supabase: ' + error.message);
+        }
+      }
+
+      function showNoData() {
+        const tableSection = document.getElementById('tableSection');
+        const tableContainer = document.getElementById('priceItemsTable');
+        tableContainer.innerHTML = '<div class="no-data">Tidak ada data. Konfigurasi SUPABASE_URL dan SUPABASE_ANON_KEY di atas file.</div>';
+        tableSection.style.display = 'block';
+      }
+
+      function showError(message) {
+        const tableSection = document.getElementById('tableSection');
+        const tableContainer = document.getElementById('priceItemsTable');
+        tableContainer.innerHTML = '<div class="no-data" style="color: var(--danger);">' + message + '</div>';
+        tableSection.style.display = 'block';
+      }
+
+      function renderPriceItems(items) {
+        const tableContainer = document.getElementById('priceItemsTable');
+
+        if (items.length === 0) {
+          tableContainer.innerHTML = '<div class="no-data">Tidak ada data harga</div>';
+          return;
+        }
+
+        const categories = [...new Set(items.map(item => item.institution?.category || 'Farmasi'))];
+
+        let html = '';
+        items.forEach((item, index) => {
+          const institution = item.institutions || { name: 'UD.RAHMAN MEDIKA', category: 'Farmasi' };
+          const priceFormat = new Intl.NumberFormat('id-ID').format(item.price);
+          const categoryClass = institution.category ? `category-${institution.category}` : '';
+
+          html += `
+            <div class="table-row" onclick="selectItemForEdit(${item.id})" tabindex="0" role="button" aria-label="Edit price item: ${item.name}">
+              <div class="table-cell">
+                <div class="item-name">${item.name}</div>
+                <div class="item-category ${categoryClass}">${institution.category || 'Farmasi'}</div>
+              </div>
+              <div class="table-cell"><span class="item-unit">${item.unit || 'pcs'}</span></div>
+              <div class="table-cell"><span class="item-price">Rp ${priceFormat}</span></div>
+              <div class="table-cell"><span>${institution.name || 'UD.RAHMAN MEDIKA'}</span></div>
+              <div class="table-cell">
+                <button class="action-btn action-btn-edit" onclick="editItem(${item.id}, event)">Edit</button>
+              </div>
+              <div class="table-cell">
+                <button class="action-btn action-btn-copy" onclick="copyItem(${item.id}, event)">Copy</button>
+              </div>
+            </div>
+          `;
+        });
+
+        tableContainer.innerHTML = html;
+      }
+
+      function updateCategoryFilter() {
+        const categoryFilter = document.getElementById('categoryFilter');
+        const categories = [...new Set(priceItems.map(item => item.institution?.category || 'Farmasi'))];
+
+        if (!categories || categories.length === 0) {
+          categoryFilter.innerHTML = '<option value="">Semua kategori</option>';
+          return;
+        }
+
+        let html = '<option value="">Semua kategori</option>';
+        categories.forEach(cat => {
+          html += `<option value="${cat}">${cat}</option>`;
+        });
+        categoryFilter.innerHTML = html;
+      }
+
+      function filterData() {
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        const searchInput = document.getElementById('searchInput').value.toLowerCase();
+
+        let filtered = originalPriceItems || priceItems;
+
+        if (categoryFilter) {
+          filtered = filtered.filter(item => {
+            const cat = item.institution?.category || item.category || '';
+            return cat.toLowerCase() === categoryFilter.toLowerCase();
+          });
+        }
+
+        if (searchInput) {
+          filtered = filtered.filter(item => {
+            const name = (item.name || '').toLowerCase();
+            return name.includes(searchInput.toLowerCase());
+          });
+        }
+
+        renderPriceItems(filtered);
+      }
+
+      function selectItemForEdit(id) {
+        const item = priceItems.find(i => i.id === id);
+        if (!item) return;
+
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editName').value = item.name || '';
+        document.getElementById('editCategory').value = item.institution?.category || 'Farmasi';
+        document.getElementById('editUnit').value = item.unit || 'pcs';
+        document.getElementById('editPrice').value = item.price || 0;
+
+        document.getElementById('editModal').classList.add('active');
+      }
+
+      async function saveEdit() {
+        const id = document.getElementById('editId').value;
+        const name = document.getElementById('editName').value.trim();
+        const category = document.getElementById('editCategory').value;
+        const unit = document.getElementById('editUnit').value.trim();
+        const price = parseInt(document.getElementById('editPrice').value) || 0;
+
+        if (!name) {
+          alert('Nama obat/barang wajib diisi');
+          return;
+        }
+
+        if (!isConnected || !supabase) {
+          const index = priceItems.findIndex(i => i.id === parseInt(id));
+          if (index !== -1) {
+            priceItems[index] = { ...priceItems[index], name, category, unit, price };
+            originalPriceItems = [...priceItems];
+            renderPriceItems(priceItems);
+            alert('Data berhasil diupdate (local mode)');
+          }
+          closeEdit();
+          return;
+        }
+
+        try {
+          const { error } = await supabase
+            .from('price_items')
+            .update({ name, category, unit, price })
+            .eq('id', parseInt(id));
+
+          if (error) throw error;
+
+          const index = priceItems.findIndex(i => i.id === parseInt(id));
+          if (index !== -1) {
+            priceItems[index] = { ...priceItems[index], name, category, unit, price };
+            originalPriceItems = [...priceItems];
+          }
+
+          renderPriceItems(priceItems);
+          alert('Data berhasil diupdate');
+          closeEdit();
+        } catch (error) {
+          console.error('Error updating data:', error);
+          alert('Gagal mengupdate data: ' + error.message);
+        }
+      }
+
+      function closeEdit() {
+        document.getElementById('editModal').classList.remove('active');
+      }
+
+      function editItem(id, event) {
+        event.stopPropagation();
+        const item = priceItems.find(i => i.id === id);
+        if (!item) return;
+
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editName').value = item.name || '';
+        document.getElementById('editCategory').value = item.institution?.category || 'Farmasi';
+        document.getElementById('editUnit').value = item.unit || 'pcs';
+        document.getElementById('editPrice').value = item.price || 0;
+
+        document.getElementById('editModal').classList.add('active');
+      }
+
+      async function addNewItem() {
+        const name = document.getElementById('addName').value.trim();
+        const category = document.getElementById('addCategory').value;
+        const unit = document.getElementById('addUnit').value.trim();
+        const price = parseInt(document.getElementById('addPrice').value) || 0;
+
+        if (!name) {
+          alert('Nama obat/barang wajib diisi');
+          return;
+        }
+
+        if (!isConnected || !supabase) {
+          const newItem = { id: Date.now(), name, category, unit, price, institution: { name: 'UD.RAHMAN MEDIKA', category: 'Farmasi' } };
+          priceItems.push(newItem);
+          originalPriceItems = [...priceItems];
+          renderPriceItems(priceItems);
+          alert('Data berhasil ditambahkan (local mode)');
+          closeAdd();
+          return;
+        }
+
+        try {
+          const { data, error } = await supabase
+            .from('price_items')
+            .insert({ name, category, unit, price, institution_id: 1 })
+            .select();
+
+          if (error) throw error;
+
+          const newItem = { ...data[0], institution: { name: 'UD.RAHMAN MEDIKA', category: 'Farmasi' } };
+          priceItems.push(newItem);
+          originalPriceItems = [...priceItems];
+
+          renderPriceItems(priceItems);
+          alert('Data berhasil ditambahkan');
+          closeAdd();
+
+          document.getElementById('addName').value = '';
+          document.getElementById('addPrice').value = '';
+        } catch (error) {
+          console.error('Error adding data:', error);
+          alert('Gagal menambah data: ' + error.message);
+        }
+      }
+
+      function closeAdd() {
+        document.getElementById('addModal').classList.remove('active');
+        document.getElementById('addName').value = '';
+        document.getElementById('addPrice').value = '';
+      }
+
+      function openAdd() {
+        document.getElementById('addModal').classList.add('active');
+      }
+
+      async function copyItem(id, event) {
+        event.stopPropagation();
+        const item = priceItems.find(i => i.id === id);
+        if (!item) return;
+
+        const text = `${item.name}\t${item.institution?.name || 'UD.RAHMAN MEDIKA'}\t${item.category || 'Farmasi'}\t${item.unit || 'pcs'}\tRp ${item.price}`;
+
+        try {
+          if (navigator.clipboard && isConnected) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+          }
+
+          const button = event.target;
+          const originalText = button.textContent;
+          button.textContent = 'Copied!';
+          setTimeout(() => { button.textContent = originalText; }, 1500);
+        } catch (err) {
+          console.error('Failed to copy:', err);
+        }
+      }
+
+      function processBulk(mode) {
+        const bulkInput = document.getElementById('bulkInput').value;
+        const lines = bulkInput.split(/\n+/).filter(line => line.trim());
+
+        if (lines.length === 0) {
+          alert('Masukan data yang valid');
+          return;
+        }
+
+        let parsedItems = [];
+        let validCount = 0;
+
+        lines.forEach((line, index) => {
+          const parts = line.split('\t');
+          if (parts.length >= 4) {
+            const name = parts[0].trim();
+            const category = parts[1].trim() || 'Farmasi';
+            const unit = parts[2].trim() || 'pcs';
+            const price = parseInt(parts[3]) || 0;
+
+            if (name) {
+              parsedItems.push({ name, category, unit, price, institution_id: 1 });
+              validCount++;
+            }
+          }
+        });
+
+        if (validCount === 0) {
+          alert('Tidak ada data yang valid terparse');
+          return;
+        }
+
+        if (!isConnected || !supabase) {
+          parsedItems.forEach(item => {
+            const newItem = { id: Date.now() + Math.random(), ...item, institution: { name: 'UD.RAHMAN MEDIKA', category: 'Farmasi' } };
+            priceItems.push(newItem);
+          });
+          originalPriceItems = [...priceItems];
+          renderPriceItems(priceItems);
+          alert(`Berhasil menambahkan ${validCount} item ke daftar (local mode)`);
+          closeBulk();
+          return;
+        }
+
+        if (mode === 'replace') {
+          if (confirm('Yakin ingin menghapus semua data dan mengganti dengan data baru?')) {
+            deleteAllData(mode, parsedItems);
+          }
+        } else {
+          insertBulkData(parsedItems);
+        }
+      }
+
+      async function insertBulkData(items) {
+        try {
+          const { error } = await supabase.from('price_items').insert(items);
+
+          if (error) throw error;
+
+          items.forEach((item, index) => {
+            const newItem = { id: Date.now() + index, ...item, institution: { name: 'UD.RAHMAN MEDIKA', category: 'Farmasi' } };
+            priceItems.push(newItem);
+          });
+          originalPriceItems = [...priceItems];
+
+          renderPriceItems(priceItems);
+          alert(`Berhasil menambahkan ${items.length} item ke Supabase`);
+          closeBulk();
+        } catch (error) {
+          console.error('Error inserting bulk data:', error);
+          alert('Gagal menambah data: ' + error.message);
+        }
+      }
+
+      async function deleteAllData(mode, newItems) {
+        if (!isConnected || !supabase) {
+          priceItems = [];
+          originalPriceItems = [];
+          renderPriceItems(priceItems);
+          alert('Semua data dihapus (local mode)');
+          closeBulk();
+          return;
+        }
+
+        if (confirm('Yakin ingin menghapus semua data dari Supabase?')) {
+          try {
+            const { error } = await supabase.from('price_items').delete().gt('id', 0);
+
+            if (error) throw error;
+
+            priceItems = [];
+            originalPriceItems = [];
+            renderPriceItems(priceItems);
+            alert('Semua data berhasil dihapus dari Supabase');
+            closeBulk();
+          } catch (error) {
+            console.error('Error deleting data:', error);
+            alert('Gagal menghapus data: ' + error.message);
+          }
+        }
+      }
+
+      function closeBulk() {
+        document.getElementById('bulkModal').classList.remove('active');
+        document.getElementById('bulkInput').value = '';
+        document.getElementById('bulkPreview').textContent = '';
+      }
+    </script>
+  </body>
+</html>
